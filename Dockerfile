@@ -10,6 +10,9 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 COPY . .
 
+RUN mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs bootstrap/cache database \
+    && chmod -R 775 storage bootstrap/cache database
+
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
 RUN cp -n .env.example .env || true \
@@ -20,7 +23,6 @@ RUN cp -n .env.example .env || true \
     && echo "DB_DATABASE=/var/www/html/database/database.sqlite" >> .env \
     && sed -i 's/^SESSION_DRIVER=.*/SESSION_DRIVER=array/' .env \
     && sed -i 's/^CACHE_STORE=.*/CACHE_STORE=array/' .env \
-    && mkdir -p database \
     && touch database/database.sqlite \
     && chmod -R 775 storage bootstrap/cache database \
     && php artisan key:generate --force \
